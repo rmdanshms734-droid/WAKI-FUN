@@ -1,0 +1,30 @@
+.env
+node_modules/
+
+# Secrets
+.env*
+!.env.example
+
+# Local database and user data
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# Dependencies
+node_modules/
+
+# Backups
+backup/
+backups/
+*.bak
+*.backup
+*.save
+*-backup*
+*-before-*
+
+# Previous working copies
+*.before-*
+*.before_*
+index-*-final.html
+server-*-final.js

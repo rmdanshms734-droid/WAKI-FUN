@@ -1,0 +1,2179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WAKI FUN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101326;color:white;font-family:Arial;padding-bottom:85px}
+header{padding:22px;background:linear-gradient(120deg,#503582,#182d57)}
+.logo{font-size:29px;color:#ffdc7b;font-weight:bold}
+.wallet{margin:15px;padding:18px;background:#40376f;border-radius:15px}
+.profile{margin:15px;padding:15px;background:#252d48;border-radius:15px}
+.profile label{display:block;font-size:14px;color:#ffdc7b;margin-bottom:6px;font-weight:bold}
+h3{margin:20px 15px}
+button,input,select{padding:13px;border:0;border-radius:10px;font-size:15px}
+button{background:#f3cb70;color:#251c38;font-weight:bold;cursor:pointer}
+button:disabled{opacity:0.65;cursor:not-allowed}
+.create{margin:15px;padding:15px;background:#252d48;border-radius:15px}
+#roomPassword{display:none}
+#createStatus{margin:10px 0 0;min-height:18px;font-size:13px;color:#ffdc7b}
+input,select{width:100%;margin:7px 0;background:#fff;color:#222}
+.rooms{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+.room{background:#242d48;padding:14px;border-radius:15px;display:flex;flex-direction:column}
+.room h4{margin:8px 0 4px;word-break:break-word}
+.room-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px;color:#cbd5f5;margin:2px 0 4px}
+.room-type-badge{background:#34406a;color:#ffdc7b;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:bold}
+.room-count{display:block;font-size:13px;color:#cbd5f5;margin:4px 0}
+.room-creator{display:block;font-size:12px;color:#9eb0e0;margin:2px 0 6px}
+.room button{width:100%;margin-top:auto}
+.room-actions{display:flex;gap:6px;margin-top:10px}
+.room-actions .join-btn{flex:1}
+.room-actions .delete-btn{width:auto;background:#ef4444;color:#fff;padding:10px 12px;font-size:13px}
+#roomPage{display:none;padding:20px}
+.room-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.room-header h2{margin:12px 0}
+.member-badge{background:#303b5c;color:#ffdc7b;padding:7px 12px;border-radius:20px;font-size:13px;font-weight:bold}
+.seat{background:#252d48;border-radius:15px;padding:20px;text-align:center;margin:16px 0}
+.controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+#statusText{margin:14px 0 10px;min-height:20px;font-size:14px;color:#ffdc7b}
+nav{position:fixed;bottom:0;width:100%;background:#20263d;display:flex;justify-content:space-around;padding:15px 2px}
+nav span{text-align:center;font-size:12px}
+
+.host-seat{
+background:#3b315b;border:2px solid #d6a83d;
+border-radius:18px;padding:18px 12px;margin:12px auto;
+max-width:210px;font-size:28px;color:#ffd76a;
+transition:box-shadow 0.2s,border-color 0.2s,transform 0.2s
+}
+.seat-label{font-size:13px;color:#d8c8ff;margin-top:4px}
+.seat-name{font-size:16px;font-weight:bold;margin-top:6px;word-break:break-word}
+.you-badge{
+display:inline-block;background:#f3cb70;color:#251c38;
+font-size:11px;padding:2px 7px;border-radius:10px;margin-right:4px;font-weight:bold
+}
+.speaker-seats{
+display:grid;grid-template-columns:repeat(2,1fr);
+gap:12px;margin:15px 0
+}
+.speaker-seat{
+background:#303b5c;border:2px solid #64749b;
+border-radius:15px;padding:15px 8px;font-size:24px;
+transition:box-shadow 0.2s,border-color 0.2s,transform 0.2s
+}
+.speaker-seat.empty{opacity:0.75;border-style:dashed}
+.speaker-seat.occupied{background:#2d3c63;border-color:#8fa6db}
+.speaking{
+border-color:#4ade80 !important;
+box-shadow:0 0 0 3px rgba(74,222,128,0.35),0 0 18px rgba(74,222,128,0.55);
+transform:translateY(-2px)
+}
+.seat-actions{display:flex;justify-content:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+.seat-btn{padding:6px 10px;font-size:12px;border-radius:8px}
+.seat-btn.mute{background:#64748b;color:#fff}
+.seat-btn.remove{background:#ef4444;color:#fff}
+
+.requests-panel{
+display:none;background:#1e243d;border:1px solid #d6a83d;
+border-radius:15px;padding:14px;margin:15px 0;text-align:right
+}
+.requests-panel h4{margin:0 0 10px;color:#ffdc7b}
+.request-item{
+display:flex;align-items:center;justify-content:space-between;
+gap:8px;padding:9px 10px;background:#2a3356;border-radius:10px;margin-bottom:8px
+}
+.request-item:last-child{margin-bottom:0}
+.request-name{font-size:14px;font-weight:bold;word-break:break-word}
+.request-actions{display:flex;gap:6px;flex-shrink:0}
+.btn-accept{background:#22c55e;color:#fff;padding:7px 11px;font-size:13px}
+.btn-reject{background:#ef4444;color:#fff;padding:7px 11px;font-size:13px}
+
+/* WAKI FUN premium home layout */
+body{padding-bottom:85px}
+.app-view{max-width:760px;margin:0 auto;padding:14px 14px 28px}
+.home-hero{position:relative;overflow:hidden;margin:14px 0 18px;padding:25px 20px;border-radius:24px;background:linear-gradient(135deg,#542b91,#29265c 58%,#171d3a);border:1px solid #8060bb;box-shadow:0 12px 30px #090d20;color:#fff;text-align:right}
+.home-hero:after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;background:#a66aff22;left:-55px;top:-55px}
+.hero-top{font-weight:bold;color:#e3c7ff;font-size:14px}
+.hero-title{font-size:25px;font-weight:900;margin:18px 0 8px}
+.home-hero p{color:#e1d9f3;font-size:14px;line-height:1.8}
+.home-hero button{background:linear-gradient(90deg,#e4b95e,#f3d68b);color:#302044;border-radius:14px;font-weight:bold;padding:12px 18px;margin-top:8px}
+.home-welcome{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#202943;border:1px solid #39466a;border-radius:18px;padding:16px;margin:16px 0}
+.home-welcome p{font-size:13px;color:#b8c2dc;margin:7px 0 0}
+.welcome-icon{font-size:34px}
+.section-title,.view-heading{margin:22px 3px 14px;color:#f1d18a}
+.home-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.shortcut-card{background:linear-gradient(145deg,#293452,#20263e);border:1px solid #3b496e;border-radius:17px;padding:15px 12px;display:flex;flex-direction:column;gap:7px;cursor:pointer}
+.shortcut-card span{font-size:27px}
+.shortcut-card b{font-size:14px}
+.shortcut-card small{color:#aebbd7;font-size:12px}
+.home-feature{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0;padding:18px;border-radius:20px;background:linear-gradient(120deg,#30265c,#253553);border:1px solid #51457d}
+.home-feature span{font-size:12px;color:#e7c77d}
+.home-feature h3{margin:8px 0}
+.home-feature p,.view-subtitle{color:#b8c2dc;font-size:13px;line-height:1.7}
+.feature-art{font-size:52px}
+.view-heading{font-size:23px}
+.view-subtitle{margin:0 4px 18px}
+.coming-card{text-align:center;padding:35px 18px;margin-top:20px;border-radius:20px;background:#202943;border:1px solid #39466a}
+.coming-card div{font-size:52px}
+.coming-card p{color:#b8c2dc;line-height:1.8;font-size:13px}
+.bottom-nav{z-index:1000;box-sizing:border-box;padding:10px 2px calc(10px + env(safe-area-inset-bottom));background:#171d32;border-top:1px solid #39415d;box-shadow:0 -8px 25px #090d2080}
+.bottom-nav span{flex:1;cursor:pointer;color:#aeb9d4;font-size:11px;line-height:1.8}
+.bottom-nav span.active{color:#f2d18b;font-weight:bold}
+@media(min-width:600px){.home-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}.hero-title{font-size:30px}}
+
+
+/* WAKI PREMIUM DESIGN V1 */
+:root {
+  --gold:#f4d28b;
+  --purple:#8054c8;
+  --panel:#202944;
+  --line:#414d70;
+  --muted:#b8c4df;
+}
+body {
+  background:
+    radial-gradient(ellipse at 85% 0%,#39245e 0%,transparent 38%),
+    linear-gradient(160deg,#101326,#151b32 55%,#101326);
+  color:#fff;
+  font-family:Arial,sans-serif;
+}
+header {
+  position:relative;
+  overflow:hidden;
+  padding:25px 20px 22px;
+  background:linear-gradient(125deg,#6840a4,#302b68 58%,#172b50);
+  border-bottom:1px solid #9270c0;
+  box-shadow:0 8px 28px #080b1b99;
+}
+header:after {
+  content:"";
+  position:absolute;
+  width:150px;height:150px;
+  border:1px solid #ffffff18;
+  border-radius:50%;
+  left:-45px;top:-65px;
+  box-shadow:0 0 0 22px #ffffff08,0 0 0 45px #ffffff05;
+}
+.logo {
+  position:relative;
+  z-index:1;
+  font-size:30px;
+  letter-spacing:1px;
+  text-shadow:0 3px 15px #0008;
+}
+header p {
+  position:relative;
+  z-index:1;
+  color:#e4d8f7;
+  margin:9px 0 0;
+  font-size:14px;
+}
+.app-view {padding:16px 14px 30px}
+.home-hero {
+  background:linear-gradient(135deg,#6841a4,#39306f 58%,#1c294b);
+  border:1px solid #9574c7;
+  box-shadow:0 15px 35px #080b1c99,inset 0 1px #ffffff20;
+}
+.home-welcome,.home-feature,.shortcut-card,
+.profile,.create,.wallet,.coming-card {
+  box-shadow:0 8px 22px #080c1c66,inset 0 1px #ffffff0b;
+}
+.home-welcome {
+  background:linear-gradient(120deg,#263453,#202640);
+  border-color:#4b5b83;
+}
+.shortcut-card {
+  min-height:125px;
+  justify-content:center;
+  background:linear-gradient(145deg,#303b60,#202840);
+  border:1px solid #4a5980;
+  transition:transform .18s,border-color .18s,box-shadow .18s;
+}
+.shortcut-card:active {
+  transform:scale(.97);
+  border-color:var(--gold);
+}
+.shortcut-card span {filter:drop-shadow(0 4px 7px #0006)}
+.home-feature {
+  background:linear-gradient(120deg,#3b2b68,#253957);
+  border-color:#66518e;
+}
+.section-title,.view-heading {color:var(--gold)}
+.profile,.create {
+  background:linear-gradient(145deg,#293451,#20283f);
+  border:1px solid #465477;
+  border-radius:19px;
+}
+.wallet {
+  background:linear-gradient(120deg,#60438c,#34356d);
+  border:1px solid #9a79bd;
+  border-radius:18px;
+}
+input,select,textarea {
+  width:100%;
+  margin:7px 0;
+  padding:14px;
+  color:#222;
+  background:#f7f7fb;
+  border:1px solid #d9d9e5;
+  border-radius:12px;
+  outline:none;
+  font-family:inherit;
+}
+input:focus,select:focus,textarea:focus {
+  border-color:#a47add;
+  box-shadow:0 0 0 3px #a47add35;
+}
+button {
+  border-radius:13px;
+  background:linear-gradient(120deg,#f5d995,#d9ad59);
+  box-shadow:0 5px 13px #080b1c44;
+  transition:transform .15s,filter .15s;
+}
+button:active {transform:scale(.97);filter:brightness(.94)}
+.rooms {gap:12px}
+.room {
+  background:linear-gradient(145deg,#303b5d,#202940);
+  border:1px solid #465477;
+  border-radius:18px;
+  box-shadow:0 8px 18px #080b1b66;
+  min-width:0;
+}
+.room h4 {color:#f5d995}
+.room button {margin-top:10px}
+.room-header h2 {color:var(--gold)}
+.seat {
+  background:linear-gradient(145deg,#293451,#20283f);
+  border:1px solid #465477;
+  border-radius:19px;
+}
+.host-seat {
+  background:linear-gradient(145deg,#59417d,#302d5b);
+  border-color:#e1bd69;
+  box-shadow:0 8px 22px #090d2080;
+}
+.speaker-seat {
+  background:linear-gradient(145deg,#354366,#26304d);
+  border-color:#65769e;
+  border-radius:17px;
+}
+.coming-card {
+  background:linear-gradient(145deg,#293451,#20283f);
+  border-color:#465477;
+}
+.bottom-nav {
+  backdrop-filter:blur(16px);
+  background:#171d32ed;
+  border-top:1px solid #596080;
+  box-shadow:0 -8px 28px #080b1b99;
+}
+.bottom-nav span {
+  padding:5px 2px;
+  transition:color .2s;
+}
+.bottom-nav span.active {
+  color:#ffdc91;
+  text-shadow:0 0 12px #f4d28b55;
+}
+#statusText,#createStatus {color:#f5d995}
+@media(max-width:380px) {
+  .logo {font-size:26px}
+  .home-hero {padding:21px 16px}
+  .hero-title {font-size:22px}
+  .rooms {grid-template-columns:1fr}
+  .shortcut-card {min-height:110px}
+}
+
+
+/* WAKI FUN NEO HOME */
+.neo-home{max-width:760px;margin:auto;padding:18px 15px 110px!important}
+.neo-hero{position:relative;isolation:isolate;overflow:hidden;padding:25px 22px 19px;border:1px solid #a58be455;border-radius:29px;background:linear-gradient(145deg,#493079 0%,#28234f 52%,#151e39 100%);box-shadow:0 18px 45px #080b1b88}
+.neo-orb{position:absolute;z-index:-1;border-radius:50%;filter:blur(2px);pointer-events:none}
+.neo-orb-one{width:190px;height:190px;right:-65px;top:-75px;background:#b58aff22;box-shadow:0 0 70px #b58aff22}
+.neo-orb-two{width:130px;height:130px;left:-65px;bottom:-65px;background:#e6bd7920}
+.neo-topline{display:flex;align-items:center;gap:8px;color:#e4d5ff;font-size:11px;font-weight:bold;letter-spacing:.4px}
+.neo-live-dot{width:8px;height:8px;border-radius:50%;background:#71e6b0;box-shadow:0 0 12px #71e6b0}
+.neo-brand-icon{display:grid;place-items:center;width:58px;height:58px;margin:27px 0 17px;border:1px solid #ffffff30;border-radius:19px;background:#ffffff12;font-size:30px;box-shadow:inset 0 1px #ffffff22}
+.neo-kicker{color:#d9c1ff;font-size:9px;letter-spacing:2px;font-weight:bold}
+.neo-hero h1{margin:10px 0 9px;color:#fff;font-size:clamp(29px,8vw,42px);line-height:1.35;font-weight:900}
+.neo-hero h1 span{color:#f4d28b}
+.neo-hero>p{max-width:340px;color:#e0d9ef;font-size:13px;line-height:1.9}
+.neo-main-btn{display:flex;align-items:center;justify-content:space-between;gap:25px;width:100%;max-width:260px;margin:22px 0 20px;padding:14px 17px;border:0;border-radius:14px;background:linear-gradient(110deg,#f4d28b,#ffe8b7);color:#302044;font-weight:900;font-size:14px;box-shadow:0 8px 25px #08081455}
+.neo-main-btn span{font-size:20px}
+.neo-hero-bottom{display:flex;gap:18px;flex-wrap:wrap;padding-top:15px;border-top:1px solid #ffffff20;color:#e4d9f5;font-size:10px}
+.neo-welcome{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0;padding:18px;border:1px solid #ffffff16;border-radius:21px;background:linear-gradient(110deg,#222c49,#29213f)}
+.neo-welcome small,.neo-section-head small,.neo-community small{color:#c8a9ff;font-size:10px;font-weight:bold}
+.neo-welcome h2{margin:6px 0;font-size:16px;color:#fff}
+.neo-welcome p{margin:0;color:#b9c4dc;font-size:11px}
+.neo-welcome-art{display:grid;place-items:center;flex-shrink:0;width:55px;height:55px;border-radius:18px;background:#ffffff0c;font-size:30px}
+.neo-section-head{display:flex;align-items:center;justify-content:space-between;margin:26px 3px 13px}
+.neo-section-head h2{margin:4px 0;font-size:21px}
+.neo-section-head>span{color:#f4d28b;font-size:25px}
+.neo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.neo-tile{position:relative;min-height:135px;overflow:hidden;padding:15px;border:1px solid #ffffff19;border-radius:20px;background:linear-gradient(145deg,#27314f,#1b233b);cursor:pointer;transition:transform .2s,border-color .2s}
+.neo-tile:active{transform:scale(.97)}
+.neo-tile-icon{display:grid;place-items:center;width:47px;height:47px;margin-bottom:13px;border:1px solid #ffffff16;border-radius:15px;background:#ffffff0c;font-size:25px}
+.neo-tile b{display:block;color:#fff;font-size:13px}
+.neo-tile small{display:block;margin-top:5px;color:#aebbd5;font-size:10px}
+.neo-tile-arrow{position:absolute;left:14px;top:15px;color:#d9c2ff;font-size:17px}
+.neo-tile-rooms{background:linear-gradient(145deg,#38295f,#202a48)}
+.neo-tile-gifts{background:linear-gradient(145deg,#49304e,#25243f)}
+.neo-tile-leaders{background:linear-gradient(145deg,#493d2c,#252943)}
+.neo-tile-account{background:linear-gradient(145deg,#293c55,#202943)}
+.neo-community{display:flex;align-items:center;gap:15px;margin-top:19px;padding:19px;border:1px solid #9270c044;border-radius:22px;background:linear-gradient(120deg,#352653,#202b49)}
+.neo-community-art{flex-shrink:0;font-size:42px}
+.neo-community h3{margin:7px 0;color:#fff;font-size:17px}
+.neo-community p{margin:0;color:#c4cce0;font-size:11px;line-height:1.8}
+.neo-community button{margin-top:12px;padding:9px 14px;border:1px solid #ffffff25;border-radius:11px;background:#ffffff12;color:#f5dba7;font-weight:bold;font-size:11px}
+.neo-footer{text-align:center;padding:24px 5px 5px;color:#8492b1;font-size:10px}
+@media(min-width:600px){.neo-home{padding-top:25px!important}.neo-hero{padding:35px 34px}.neo-grid{gap:15px}.neo-tile{min-height:150px;padding:19px}}
+@media(max-width:360px){.neo-hero{padding:20px 16px}.neo-tile{padding:12px}.neo-tile b{font-size:12px}.neo-community{gap:10px;padding:14px}}
+
+
+/* WAKI FUN NEO ROOMS */
+#roomsView{
+  padding:20px 15px 30px!important;
+  max-width:760px;
+  margin:0 auto;
+  color:#fff;
+}
+#roomsView .view-heading{
+  margin:8px 0 5px;
+  font-size:25px;
+  font-weight:900;
+  color:#fff;
+}
+#roomsView .view-subtitle{
+  color:#b9bfd6;
+  font-size:13px;
+  margin:0 0 20px;
+  line-height:1.8;
+}
+#roomsView .profile{
+  padding:17px!important;
+  margin:15px 0!important;
+  border:1px solid #9b82cf44;
+  border-radius:21px;
+  background:linear-gradient(145deg,#292747,#19243c);
+  box-shadow:0 10px 28px #080b1b55;
+}
+#roomsView .profile label{
+  display:block;
+  color:#e8dafa;
+  font-size:12px;
+  font-weight:bold;
+  margin-bottom:9px;
+}
+#roomsView input,#roomsView select{
+  width:100%;
+  box-sizing:border-box;
+  min-height:46px;
+  padding:12px 14px;
+  margin:7px 0;
+  border:1px solid #9c88c655;
+  border-radius:13px;
+  background:#141d33;
+  color:#fff;
+  outline:none;
+  font-size:13px;
+}
+#roomsView input:focus,#roomsView select:focus{
+  border-color:#b99af4;
+  box-shadow:0 0 0 3px #9d78d522;
+}
+#roomsView .create{
+  margin:18px 0!important;
+  padding:19px!important;
+  border:1px solid #a58be466;
+  border-radius:24px;
+  background:linear-gradient(145deg,#493477,#292747 60%,#1c2943);
+  box-shadow:0 15px 35px #080b1b66;
+}
+#roomsView .create h3{
+  color:#fff;
+  font-size:17px;
+  margin:0 0 13px;
+}
+#roomsView .create button,
+#roomsView .profile button{
+  width:100%;
+  min-height:46px;
+  margin-top:10px;
+  border:1px solid #f5dba755;
+  border-radius:14px;
+  background:linear-gradient(110deg,#b88a54,#e2c58d);
+  color:#241b30;
+  font-weight:900;
+  font-size:14px;
+  box-shadow:0 7px 18px #080b1b55;
+}
+#roomsView #createStatus{
+  font-size:12px;
+  line-height:1.7;
+  text-align:center;
+}
+#roomsView .section-title{
+  margin:25px 3px 12px;
+  color:#f4d99e;
+  font-size:17px;
+}
+#roomsView .rooms{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  padding:0;
+}
+#roomsView .room{
+  position:relative;
+  min-width:0;
+  padding:15px 12px!important;
+  border:1px solid #9e86c34d;
+  border-radius:20px!important;
+  background:linear-gradient(145deg,#30294f,#202b45 75%,#182238);
+  box-shadow:0 9px 22px #080b1b55;
+  overflow:hidden;
+  gap:5px;
+}
+#roomsView .room h4{
+  color:#fff;
+  font-size:15px;
+  font-weight:900;
+  overflow-wrap:anywhere;
+  margin:5px 0;
+}
+#roomsView .room-meta{
+  gap:5px;
+  margin:5px 0;
+}
+#roomsView .room-type-badge{
+  background:#554277;
+  color:#f5dca5;
+  padding:5px 9px;
+  border-radius:9px;
+}
+#roomsView .room-count{
+  color:#c7d4ed;
+  font-size:11px;
+}
+#roomsView .room-creator{
+  color:#aebbd6;
+  font-size:10px;
+  overflow-wrap:anywhere;
+}
+#roomsView .room-actions{
+  gap:6px;
+  margin-top:10px;
+}
+#roomsView .room-actions .join-btn{
+  min-width:0;
+  padding:10px 6px;
+  border:0;
+  border-radius:11px;
+  background:linear-gradient(110deg,#8060bd,#a887dc);
+  color:#fff;
+  font-size:11px;
+  font-weight:900;
+}
+#roomsView .room-actions .delete-btn{
+  border:0;
+  border-radius:10px;
+}
+@media(max-width:360px){
+  #roomsView .rooms{grid-template-columns:1fr}
+  #roomsView .create{padding:15px!important}
+}
+@media(min-width:600px){
+  #roomsView{padding:28px 24px 40px!important}
+  #roomsView .rooms{gap:16px}
+  #roomsView .room{padding:19px!important}
+}
+
+
+/* WAKI FUN REAL GIFTS UI */
+.waki-gifts{padding:18px 14px 100px;color:#fff}
+.gift-heading{text-align:center;padding:15px 8px 20px}
+.gift-heading-icon{font-size:48px;margin-bottom:8px}
+.gift-heading h2{margin:5px;font-size:25px}
+.gift-heading p{color:#b9b5ce;font-size:13px}
+.gift-wallet,.gift-send-panel,.gift-history-panel{background:linear-gradient(145deg,#22213c,#17172b);border:1px solid #9c80c744;border-radius:20px;padding:17px;margin-bottom:16px}
+.gift-wallet{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.gift-wallet span{color:#d8d0f2}
+.gift-wallet strong{font-size:25px;color:#ffd77a}
+.gift-wallet small{color:#c5badf}
+.gift-send-panel h3,.gift-history-panel h3{margin:0 0 16px;font-size:17px}
+.gift-send-panel label{display:block;margin:8px 0;color:#d9d2ec;font-size:13px}
+.gift-send-panel input{width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1px solid #76649e;background:#111326;color:#fff;font-size:15px;outline:none}
+.gift-hint{font-size:11px;color:#aaa4bd}
+.gift-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:18px}
+.gift-item{display:flex;flex-direction:column;align-items:center;gap:7px;padding:15px 8px;background:#292641;border:1px solid #8e79b455;border-radius:16px}
+.gift-item>span{font-size:36px}
+.gift-item b{font-size:15px}
+.gift-item small{color:#f2d48b}
+.gift-item button,.gift-history-title button{border:0;border-radius:10px;padding:9px 11px;background:linear-gradient(100deg,#8052c9,#b16ad1);color:#fff;font-weight:bold;font-size:12px}
+.gift-message{min-height:20px;font-size:13px;text-align:center;color:#a9edc0;margin-bottom:0}
+.gift-history-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gift-history-title h3{margin:0}
+.gift-history-row{padding:12px 5px;border-bottom:1px solid #ffffff16;font-size:13px;line-height:1.8}
+.gift-history-row:last-child{border-bottom:0}
+.gift-history-row small{display:block;color:#aaa4bd}
+.gift-empty{text-align:center;color:#aaa4bd;font-size:13px;padding:15px 4px}
+@media(max-width:360px){.gift-catalog{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🎙️ WAKI FUN</div>
+<p>أهلاً بك في عالم الأصدقاء والترفيه</p>
+</header>
+
+
+<main id="home" class="app-view neo-home">
+  <section class="neo-hero">
+    <div class="neo-orb neo-orb-one"></div>
+    <div class="neo-orb neo-orb-two"></div>
+    <div class="neo-topline"><span class="neo-live-dot"></span> عالمك الاجتماعي الصوتي</div>
+    <div class="neo-brand-icon">🎙️</div>
+    <div class="neo-kicker">WELCOME TO YOUR WORLD</div>
+    <h1>صوتك له مكان<br><span>وأصحابك هنا</span></h1>
+    <p>اكتشف أشخاصًا جددًا، شارك لحظاتك، واصنع ذكريات بصوتك.</p>
+    <button class="neo-main-btn" onclick="showAppTab('rooms')">اكتشف الغرف <span>←</span></button>
+    <div class="neo-hero-bottom"><span>💜 مجتمع يجمعنا</span><span>🎧 تواصل بصوتك</span></div>
+  </section>
+
+  <div class="neo-welcome">
+    <div><small>مساحتك الخاصة</small><h2>أهلاً بك في WAKI FUN ✨</h2><p>كل يوم حكاية جديدة وأصدقاء جدد.</p></div>
+    <div class="neo-welcome-art">🌙</div>
+  </div>
+
+  <div class="neo-section-head"><div><small>اكتشف المزيد</small><h2>عالم واكي</h2></div><span>✦</span></div>
+
+  <div class="neo-grid">
+    <div class="neo-tile neo-tile-rooms" onclick="showAppTab('rooms')">
+      <div class="neo-tile-icon">🎙️</div><span class="neo-tile-arrow">↗</span>
+      <b>الغرف الصوتية</b><small>ادخل وشارك أصدقاءك</small>
+    </div>
+    <div class="neo-tile neo-tile-gifts" onclick="showAppTab('gifts')">
+      <div class="neo-tile-icon">🎁</div><span class="neo-tile-arrow">↗</span>
+      <b>الهدايا</b><small>اكتشف عالم الإهداء</small>
+    </div>
+    <div class="neo-tile neo-tile-leaders" onclick="showAppTab('leaders')">
+      <div class="neo-tile-icon">🏆</div><span class="neo-tile-arrow">↗</span>
+      <b>المتصدرون</b><small>شاهد لوحة التميز</small>
+    </div>
+    <div class="neo-tile neo-tile-account" onclick="showAppTab('account')">
+      <div class="neo-tile-icon">👤</div><span class="neo-tile-arrow">↗</span>
+      <b>حسابي</b><small>ملفك ومحفظتك</small>
+    </div>
+  </div>
+
+  <section class="neo-community">
+    <div class="neo-community-art">💫</div>
+    <div><small>WAKI COMMUNITY</small><h3>لحظاتك تبدأ هنا</h3><p>أنشئ غرفتك، اجمع أصحابك، وخلي صوتك يوصل.</p>
+    <button onclick="showAppTab('rooms')">ابدأ الآن ←</button></div>
+  </section>
+  <div class="neo-footer">صُنع للأصدقاء.. وصُمم ليجمعنا 💜</div>
+</main>
+
+<section id="roomsView" class="app-view" style="display:none">
+  <h2 class="view-heading">🎙️ الغرف الصوتية</h2>
+  <p class="view-subtitle">اختر غرفتك أو أنشئ غرفة جديدة</p>
+  <div class="profile">
+    <label for="displayName">👤 اسمك الظاهر داخل الغرف</label>
+    <input id="displayName" maxlength="24" placeholder="اكتب اسمك (مثال: أحمد)">
+  </div>
+  <div class="create">
+    <h3>➕ إنشاء غرفة جديدة</h3>
+    <input id="roomName" maxlength="50" placeholder="اكتب اسم الغرفة">
+    <select id="roomType" onchange="onRoomTypeChange()">
+      <option value="عامة">غرفة عامة</option>
+      <option value="خاصة">غرفة خاصة</option>
+    </select>
+    <input id="roomPassword" type="password" maxlength="32" placeholder="رمز الدخول للغرفة الخاصة (اختياري)">
+    <button onclick="createRoom()">إنشاء الغرفة</button>
+    <p id="createStatus"></p>
+  </div>
+  <h3 class="section-title">🔥 الغرف المتاحة الآن</h3>
+  <div class="rooms" id="rooms"></div>
+</section>
+
+<section id="accountView" class="app-view" style="display:none">
+  <h2 class="view-heading">👤 حسابي الشخصي</h2>
+  <div id="accountPanel" class="profile" style="margin:15px 0;padding:15px">
+    <h3>👤 حساب WAKI FUN</h3>
+    <div id="accountStatus">سجّل الدخول أو أنشئ حسابًا جديدًا</div>
+    <label for="accountUsername">اسم المستخدم</label>
+    <input id="accountUsername" maxlength="24" placeholder="اسم المستخدم">
+    <label for="accountDisplayName">الاسم الظاهر</label>
+    <input id="accountDisplayName" maxlength="24" placeholder="اسمك داخل التطبيق">
+    <label for="accountPassword">كلمة المرور</label>
+    <input id="accountPassword" type="password" maxlength="128" placeholder="8 أحرف على الأقل">
+    <button type="button" onclick="loginAccount()">تسجيل الدخول</button>
+    <button type="button" onclick="registerAccount()">إنشاء حساب جديد</button>
+    <button type="button" onclick="logoutAccount()">تسجيل الخروج</button>
+    <p id="accountMessage"></p>
+  </div>
+
+  <section id="profileEditor" class="profile" style="margin:15px 0;padding:15px">
+    <h3>✨ ملفي الشخصي</h3>
+    <div id="profilePreview" style="text-align:center;margin:12px">
+      <img id="profileAvatarPreview" src="" alt="الصورة الشخصية" style="width:100px;height:100px;border-radius:50%;object-fit:cover;display:none;margin:auto">
+      <div id="profileAvatarPlaceholder" style="font-size:55px">👤</div>
+      <strong id="profileNamePreview">زائر WAKI FUN</strong>
+    </div>
+    <label for="profileAvatarUrl">رابط الصورة الشخصية</label>
+    <input id="profileAvatarUrl" type="url" maxlength="2000" placeholder="https://example.com/photo.jpg">
+    <label for="profileName">الاسم الظاهر</label>
+    <input id="profileName" maxlength="24" placeholder="اسمك داخل التطبيق">
+    <label for="profileBio">نبذة عني</label>
+    <textarea id="profileBio" maxlength="160" placeholder="اكتب نبذة قصيرة عنك"></textarea>
+    <button type="button" onclick="saveProfile()">💾 حفظ الملف الشخصي</button>
+    <p id="profileMessage"></p>
+  </section>
+  <div class="wallet" id="walletBox">🪙 محفظتي: <strong id="walletCoins">0</strong> عملة<br><br>🎁 عالم الهدايا والمكافآت</div>
+<section id="topupPanel" class="profile" style="margin:15px;padding:18px;background:linear-gradient(145deg,#292044,#17172b);border:1px solid #a58be455;border-radius:22px;color:white">
+  <h3>💳 شحن العملات</h3>
+  <p style="color:#d6c9ed">اشحن محفظتك عبر فودافون كاش واختر الباقة المناسبة.</p>
+  <div style="padding:14px;background:#ffffff10;border-radius:14px;margin:12px 0">
+    <small>حوّل المبلغ إلى رقم فودافون كاش</small>
+    <strong id="topupPaymentNumber" dir="ltr" style="display:block;font-size:23px;margin:8px 0">جارٍ التحميل...</strong>
+    <small id="topupPaymentMethod">Vodafone Cash</small>
+  </div>
+  <label for="topupPackage">اختر باقة العملات</label>
+  <select id="topupPackage" style="width:100%;padding:13px;border-radius:12px;margin:8px 0;background:#fff;color:#222">
+    <option value="">جارٍ تحميل الباقات...</option>
+  </select>
+  <label for="topupReference">الرقم المرجعي للتحويل</label>
+  <input id="topupReference" maxlength="80" placeholder="اكتب رقم العملية بعد التحويل" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;margin:8px 0">
+  <button type="button" onclick="submitTopupRequest()" style="width:100%;padding:13px;border:0;border-radius:12px;background:linear-gradient(90deg,#9b72e8,#6842b7);color:white;font-weight:bold">إرسال طلب الشحن</button>
+  <p id="topupMessage" aria-live="polite"></p>
+  <div style="border-top:1px solid #ffffff22;margin-top:18px;padding-top:12px">
+    <h3>📋 طلبات الشحن الخاصة بي</h3>
+    <button type="button" onclick="loadMyTopupRequests()">تحديث الطلبات ↻</button>
+    <div id="myTopupRequests">سجّل الدخول لعرض طلباتك.</div>
+  </div>
+</section>
+<section id="adminTopupPanel" style="display:none;margin:15px;padding:18px;background:linear-gradient(145deg,#302342,#17172b);border:1px solid #e0b75c66;border-radius:22px;color:white">
+  <h3>👑 إدارة طلبات الشحن</h3>
+  <p style="color:#e6d7b1">هذه اللوحة تظهر لحساب المدير فقط. راجع التحويل في فودافون كاش قبل الموافقة.</p>
+  <button type="button" onclick="loadAdminTopups()">تحديث الطلبات ↻</button>
+  <div id="adminTopupList">جارٍ تحميل الطلبات...</div>
+</section>
+<div class="wallet-history" id="walletHistoryPanel" style="margin:15px;padding:17px;background:linear-gradient(145deg,#22213c,#17172b);border:1px solid #9c80c744;border-radius:20px;color:white">
+<h3>📊 سجل حركات المحفظة</h3>
+<p style="color:#c5badf;font-size:13px">تابع كل العملات الداخلة والخارجة من محفظتك</p>
+<div id="walletHistoryList"><p>سجّل الدخول لعرض سجل محفظتك</p></div>
+</div>
+</section>
+
+<section id="giftsView" class="app-view waki-gifts" style="display:none">
+  <!-- WAKI FUN REAL GIFTS UI -->
+  <div class="gift-heading">
+    <div class="gift-heading-icon">🎁</div>
+    <h2>عالم الهدايا</h2>
+    <p>عبّر عن محبتك بهدية جميلة لأصدقائك</p>
+  </div>
+  <div class="gift-wallet">
+    <span>🪙 رصيد محفظتك</span>
+    <strong id="giftWalletBalance">0</strong>
+    <small>عملة</small>
+  </div>
+  <div class="gift-send-panel">
+    <h3>💝 أرسل هدية لصديق</h3>
+    <label for="giftRecipient">اسم حساب المستلم</label>
+    <input id="giftRecipient" type="text" maxlength="24" placeholder="اكتب اسم المستخدم">
+    <p class="gift-hint">اكتب اسم الحساب وليس الاسم الظاهر فقط.</p>
+    <div class="gift-catalog">
+      <div class="gift-item"><span>🌹</span><b>وردة</b><small>10 عملات</small><button onclick="sendWakiGift('rose')">إرسال الوردة</button></div>
+      <div class="gift-item"><span>❤️</span><b>قلب</b><small>25 عملة</small><button onclick="sendWakiGift('heart')">إرسال القلب</button></div>
+      <div class="gift-item"><span>⭐</span><b>نجمة</b><small>50 عملة</small><button onclick="sendWakiGift('star')">إرسال النجمة</button></div>
+      <div class="gift-item"><span>👑</span><b>تاج</b><small>100 عملة</small><button onclick="sendWakiGift('crown')">إرسال التاج</button></div>
+      <div class="gift-item"><span>💎</span><b>ماسة</b><small>250 عملة</small><button onclick="sendWakiGift('diamond')">إرسال الماسة</button></div>
+    </div>
+    <p id="giftSendMessage" class="gift-message" aria-live="polite"></p>
+  </div>
+  <div class="gift-history-panel">
+    <div class="gift-history-title"><h3>📜 سجل الهدايا</h3><button onclick="loadGiftHistory()">تحديث ↻</button></div>
+    <div id="giftHistoryList"><p class="gift-empty">سجّل الدخول لعرض سجل الهدايا.</p></div>
+  </div>
+</section>
+
+<section id="leadersView" class="app-view" style="display:none">
+  <h2 class="view-heading">🏆 المتصدرون</h2>
+  <div class="coming-card"><div>🏆</div><h3>لوحة المتصدرين</h3><p>هذه المساحة جاهزة لإضافة ترتيب الأعضاء والنقاط.</p></div>
+</section>
+
+
+<section id="roomPage">
+<button onclick="goHome()">⬅ العودة للرئيسية</button>
+<div class="room-header">
+<h2 id="currentName"></h2>
+<span id="roomMemberCount" class="member-badge">👥 0 متصل</span>
+</div>
+
+<div id="handRequestsPanel" class="requests-panel">
+<h4>✋ طلبات رفع اليد</h4>
+<div id="handRequestsList"></div>
+</div>
+
+<div class="seat">
+<h3>🎙️ منصة الغرفة الصوتية</h3>
+<div id="hostSeat" class="host-seat">
+👑
+<div class="seat-label">مقعد المضيف</div>
+<div class="seat-name">شاغر</div>
+</div>
+<h3>🎤 مقاعد المتحدثين</h3>
+<div id="speakerSeats" class="speaker-seats">
+<div class="speaker-seat empty">🎙️<div class="seat-label">مقعد 1</div><div class="seat-name">فارغ</div></div>
+<div class="speaker-seat empty">🎙️<div class="seat-label">مقعد 2</div><div class="seat-name">فارغ</div></div>
+<div class="speaker-seat empty">🎙️<div class="seat-label">مقعد 3</div><div class="seat-name">فارغ</div></div>
+<div class="speaker-seat empty">🎙️<div class="seat-label">مقعد 4</div><div class="seat-name">فارغ</div></div>
+</div>
+<h3 style="margin:22px 0 12px">👥 أعضاء الغرفة</h3>
+<div id="roomMembersList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;margin:12px 0 20px"></div>
+<p id="statusText">مرحباً بك في الغرفة</p>
+<button id="raiseHand" onclick="raiseHand()">✋ رفع اليد</button>
+</div>
+<div class="controls">
+<button id="mic" data-enabled="false" onclick="toggleMic()">🎤 تشغيل الميكروفون</button>
+<button onclick="goHome()">🚪 مغادرة الغرفة</button>
+</div>
+
+</section>
+
+
+<nav class="bottom-nav">
+  <span data-tab="home" onclick="showAppTab('home')">🏠<br>الرئيسية</span>
+  <span data-tab="rooms" onclick="showAppTab('rooms')">🎙️<br>الغرف</span>
+  <span data-tab="gifts" onclick="showAppTab('gifts')">🎁<br>الهدايا</span>
+  <span data-tab="leaders" onclick="showAppTab('leaders')">🏆<br>المتصدرون</span>
+  <span data-tab="account" onclick="showAppTab('account')">👤<br>حسابي</span>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+const NAME_STORAGE_KEY = 'waki_display_name';
+
+const ACCOUNT_TOKEN_KEY = 'waki_account_token';
+let authToken = localStorage.getItem(ACCOUNT_TOKEN_KEY) || '';
+let currentUser = null;
+let authReady = false;
+
+
+function updateProfileView(user) {
+  if (!user) return;
+  const name = document.getElementById('profileName');
+  const bio = document.getElementById('profileBio');
+  const avatar = document.getElementById('profileAvatarUrl');
+  const coins = document.getElementById('walletCoins');
+  const previewName = document.getElementById('profileNamePreview');
+  if (name) name.value = user.displayName || '';
+  if (bio) bio.value = user.bio || '';
+  if (avatar) avatar.value = user.avatarUrl || '';
+  if (coins) coins.textContent = Number(user.coins || 0).toLocaleString('ar-EG');
+  if (previewName) previewName.textContent = user.displayName || 'عضو WAKI FUN';
+  const img = document.getElementById('profileAvatarPreview');
+  const placeholder = document.getElementById('profileAvatarPlaceholder');
+  if (img && placeholder) {
+    if (user.avatarUrl) {
+      img.src = user.avatarUrl;
+      img.style.display = 'block';
+      placeholder.style.display = 'none';
+      img.onerror = () => {
+        img.style.display = 'none';
+        placeholder.style.display = 'block';
+      };
+    } else {
+      img.removeAttribute('src');
+      img.style.display = 'none';
+      placeholder.style.display = 'block';
+    }
+  }
+}
+
+async function saveProfile() {
+  if (!authToken || !currentUser) {
+    accountMessage('سجّل الدخول أولاً لحفظ ملفك الشخصي', true);
+    return;
+  }
+  const displayName = document.getElementById('profileName').value.trim();
+  const bio = document.getElementById('profileBio').value.trim();
+  const avatarUrl = document.getElementById('profileAvatarUrl').value.trim();
+  const message = document.getElementById('profileMessage');
+  try {
+    const response = await fetch('/api/profile', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + authToken
+      },
+      body: JSON.stringify({ displayName, bio, avatarUrl })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'تعذر حفظ الملف الشخصي');
+    updateProfileView(data.user);
+    updateAccountPanel(data.user);
+    if (message) message.textContent = 'تم حفظ ملفك الشخصي بنجاح ✓';
+  } catch (error) {
+    if (message) message.textContent = error.message;
+  }
+}
+
+function accountMessage(message, error = false) {
+  const el = document.getElementById('accountMessage');
+  if (el) {
+    el.textContent = message;
+    el.style.color = error ? '#c62828' : '#16803c';
+  }
+}
+
+function updateAccountPanel(user) {
+  currentUser = user || null;
+  const status = document.getElementById('accountStatus');
+  if (status) status.textContent = user
+    ? 'مرحبًا ' + user.displayName + ' — حسابك متصل'
+    : 'سجّل الدخول أو أنشئ حسابًا جديدًا';
+  const adminPanel = document.getElementById('adminTopupPanel');
+  if (adminPanel) adminPanel.style.display = user && user.isAdmin === true ? 'block' : 'none';
+  if (user) {
+    updateProfileView(user);
+    loadWalletHistory();
+    loadTopupConfig();
+    loadMyTopupRequests();
+    if (user.isAdmin === true) loadAdminTopups();
+  } else {
+    const historyList = document.getElementById('walletHistoryList');
+    if (historyList) historyList.textContent = 'سجّل الدخول لعرض سجل محفظتك';
+    const mine = document.getElementById('myTopupRequests');
+    if (mine) mine.textContent = 'سجّل الدخول لعرض طلباتك.';
+    const adminList = document.getElementById('adminTopupList');
+    if (adminList) adminList.textContent = '';
+  }
+}
+
+async function loadWalletHistory() {
+  const list = document.getElementById('walletHistoryList');
+  if (!list) return;
+  if (!authToken || !currentUser) {
+    list.textContent = 'سجّل الدخول لعرض سجل محفظتك';
+    return;
+  }
+  list.textContent = 'جارٍ تحميل سجل العمليات...';
+  try {
+    const response = await fetch('/api/wallet/history', {
+      headers: { 'Authorization': 'Bearer ' + authToken }
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'تعذر تحميل السجل');
+    list.replaceChildren();
+    if (!data.history || data.history.length === 0) {
+      list.textContent = 'لا توجد حركات في محفظتك حتى الآن';
+      return;
+    }
+    data.history.forEach(item => {
+      const row = document.createElement('div');
+      row.style.cssText = 'padding:13px 10px;margin-top:9px;border-bottom:1px solid #ffffff18;display:flex;justify-content:space-between;gap:10px;align-items:center';
+      const info = document.createElement('div');
+      const desc = document.createElement('strong');
+      desc.textContent = item.description || 'حركة محفظة';
+      desc.style.display = 'block';
+      const date = document.createElement('small');
+      date.textContent = new Date(item.created_at).toLocaleString('ar-EG');
+      date.style.color = '#c5badf';
+      info.append(desc, date);
+      const amount = document.createElement('div');
+      const incoming = item.type === 'gift_received' || item.type === 'deposit';
+      amount.textContent = (incoming ? '+' : '-') + Number(item.amount).toLocaleString('ar-EG') + ' 🪙';
+      amount.style.cssText = 'font-weight:bold;white-space:nowrap;color:' + (incoming ? '#65df9a' : '#ff8585');
+      const balance = document.createElement('small');
+      balance.textContent = 'الرصيد: ' + Number(item.balance_after).toLocaleString('ar-EG');
+      balance.style.cssText = 'display:block;color:#c5badf;font-size:11px;text-align:center';
+      const details = document.createElement('div');
+      details.append(amount, balance);
+      row.append(info, details);
+      list.appendChild(row);
+    });
+  } catch (error) {
+    list.textContent = error.message;
+  }
+}
+
+function authenticateSocket() {
+  return new Promise((resolve) => {
+    if (!socket.connected) {
+      authReady = false;
+      resolve(false);
+      return;
+    }
+    socket.emit('authenticate', authToken, (result) => {
+      authReady = !!(result && result.ok);
+      if (authReady) updateAccountPanel(result.user);
+      else {
+        authToken = '';
+        localStorage.removeItem(ACCOUNT_TOKEN_KEY);
+        updateAccountPanel(null);
+      }
+      resolve(authReady);
+    });
+  });
+}
+
+async function accountRequest(path, body) {
+  const response = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'تعذر تنفيذ الطلب');
+  return data;
+}
+
+async function loginAccount() {
+  const username = document.getElementById('accountUsername').value.trim();
+  const password = document.getElementById('accountPassword').value;
+  try {
+    const data = await accountRequest('/api/login', { username, password });
+    authToken = data.token;
+    localStorage.setItem(ACCOUNT_TOKEN_KEY, authToken);
+    updateAccountPanel(data.user);
+    if (socket.connected) await authenticateSocket();
+    if (data.dailyReward && data.dailyReward.rewarded) {
+      accountMessage('مبروك! حصلت على ' + Number(data.dailyReward.coins).toLocaleString('ar-EG') + ' عملة مكافأة تسجيل الدخول اليومية 🎁');
+    } else {
+      accountMessage('تم تسجيل الدخول بنجاح');
+    }
+  } catch (error) {
+    accountMessage(error.message, true);
+  }
+}
+
+async function registerAccount() {
+  const username = document.getElementById('accountUsername').value.trim();
+  const password = document.getElementById('accountPassword').value;
+  const displayName = document.getElementById('accountDisplayName').value.trim();
+  try {
+    const data = await accountRequest('/api/register', { username, password, displayName });
+    authToken = data.token;
+    localStorage.setItem(ACCOUNT_TOKEN_KEY, authToken);
+    updateAccountPanel(data.user);
+    if (socket.connected) await authenticateSocket();
+    accountMessage('تم إنشاء الحساب وتسجيل الدخول بنجاح');
+  } catch (error) {
+    accountMessage(error.message, true);
+  }
+}
+
+async function logoutAccount() {
+  try {
+    if (authToken) {
+      await fetch('/api/logout', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + authToken }
+      });
+    }
+  } catch (_) {}
+  authToken = '';
+  authReady = false;
+  currentUser = null;
+  localStorage.removeItem(ACCOUNT_TOKEN_KEY);
+  if (socket.connected) socket.emit('authenticate', '');
+  updateAccountPanel(null);
+  accountMessage('تم تسجيل الخروج');
+}
+
+async function restoreAccountSession() {
+  if (!authToken) {
+    updateAccountPanel(null);
+    return;
+  }
+  try {
+    const response = await fetch('/api/me', {
+      headers: { Authorization: 'Bearer ' + authToken }
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error('الجلسة منتهية');
+    updateAccountPanel(data.user);
+    if (socket.connected) await authenticateSocket();
+  } catch (_) {
+    authToken = '';
+    localStorage.removeItem(ACCOUNT_TOKEN_KEY);
+    updateAccountPanel(null);
+    accountMessage('سجّل الدخول من جديد', true);
+  }
+}
+
+let liveRoom = null;
+let micEnabled = false;
+let speakerApproved = false;
+let liveConnecting = false;
+let activeRoom = null;
+let roomJoinResolve = null;
+let roomJoinReject = null;
+let isRoomHost = false;
+let intentionalDisconnect = false;
+let latestRoomCounts = {};
+let latestRoomList = [];
+const myCreatedRooms = new Set();
+let activeSpeakerIdentities = new Set();
+const remoteAudioElements = new Set();
+
+(function initDisplayName() {
+  const input = document.getElementById('displayName');
+  if (!input) return;
+  try {
+    const saved = localStorage.getItem(NAME_STORAGE_KEY);
+    if (saved) input.value = saved;
+  } catch (_) {}
+  input.addEventListener('input', () => {
+    try {
+      localStorage.setItem(NAME_STORAGE_KEY, input.value.trim().slice(0, 24));
+    } catch (_) {}
+  });
+})();
+
+function getDisplayName() {
+  const input = document.getElementById('displayName');
+  const val = input ? input.value.trim().slice(0, 24) : '';
+  return val;
+}
+
+function formatMemberCount(count) {
+  const n = Number(count) || 0;
+  if (n === 2) return '👥 متصلان';
+  if (n >= 3 && n <= 10) return '👥 ' + n + ' متصلين';
+  return '👥 ' + n + ' متصل';
+}
+
+function updateRoomCountsUI() {
+  document.querySelectorAll('.room[data-room-name]').forEach((card) => {
+    const roomName = card.dataset.roomName;
+    const countEl = card.querySelector('.room-count');
+    if (countEl) {
+      countEl.textContent = formatMemberCount(latestRoomCounts[roomName] || 0);
+    }
+  });
+}
+
+function setStatus(message) {
+  const el = document.getElementById('statusText');
+  if (el) el.textContent = message;
+}
+
+function resetMicButton() {
+  const micBtn = document.getElementById('mic');
+  micEnabled = false;
+  if (micBtn) {
+    micBtn.dataset.enabled = 'false';
+    micBtn.dataset.busy = 'false';
+    micBtn.textContent = '🎤 تشغيل الميكروفون';
+  }
+}
+
+function resetRaiseHandButton() {
+  const btn = document.getElementById('raiseHand');
+  if (!btn) return;
+  if (isRoomHost) {
+    btn.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = '👑 أنت المضيف';
+  } else if (speakerApproved) {
+    btn.style.display = 'inline-block';
+    btn.disabled = true;
+    btn.textContent = '✅ يمكنك التحدث الآن';
+  } else {
+    btn.style.display = 'inline-block';
+    btn.disabled = false;
+    btn.textContent = '✋ رفع اليد';
+  }
+}
+
+function renderHandRequests(requests) {
+  const panel = document.getElementById('handRequestsPanel');
+  const list = document.getElementById('handRequestsList');
+  if (!panel || !list) return;
+
+  if (!isRoomHost || !Array.isArray(requests) || requests.length === 0) {
+    panel.style.display = 'none';
+    list.innerHTML = '';
+    return;
+  }
+
+  list.innerHTML = '';
+  requests.forEach((req) => {
+    const item = document.createElement('div');
+    item.className = 'request-item';
+
+    const nameEl = document.createElement('span');
+    nameEl.className = 'request-name';
+    nameEl.textContent = '✋ ' + req.name;
+
+    const actions = document.createElement('div');
+    actions.className = 'request-actions';
+
+    const acceptBtn = document.createElement('button');
+    acceptBtn.className = 'btn-accept';
+    acceptBtn.textContent = '✅ موافقة';
+    acceptBtn.onclick = () => {
+      socket.emit('acceptSpeaker', { room: activeRoom, userId: req.userId });
+    };
+
+    const rejectBtn = document.createElement('button');
+    rejectBtn.className = 'btn-reject';
+    rejectBtn.textContent = '❌ رفض';
+    rejectBtn.onclick = () => {
+      socket.emit('rejectSpeaker', { room: activeRoom, userId: req.userId });
+    };
+
+    actions.append(acceptBtn, rejectBtn);
+    item.append(nameEl, actions);
+    list.appendChild(item);
+  });
+
+  panel.style.display = 'block';
+}
+
+function resetStageUI() {
+  const countEl = document.getElementById('roomMemberCount');
+  if (countEl) countEl.textContent = formatMemberCount(0);
+
+  const hostSeat = document.getElementById('hostSeat');
+  if (hostSeat) {
+    hostSeat.classList.remove('speaking');
+    delete hostSeat.dataset.identity;
+    hostSeat.innerHTML = '';
+    const icon = document.createTextNode('👑');
+    const label = document.createElement('div');
+    label.className = 'seat-label';
+    label.textContent = 'مقعد المضيف';
+    const nameEl = document.createElement('div');
+    nameEl.className = 'seat-name';
+    nameEl.textContent = 'شاغر';
+    hostSeat.append(icon, label, nameEl);
+  }
+
+  const seatsContainer = document.getElementById('speakerSeats');
+  if (seatsContainer) {
+    seatsContainer.innerHTML = '';
+    for (let i = 1; i <= 4; i++) {
+      const seatEl = document.createElement('div');
+      seatEl.className = 'speaker-seat empty';
+      const icon = document.createTextNode('🎙️');
+      const label = document.createElement('div');
+      label.className = 'seat-label';
+      label.textContent = 'مقعد ' + i;
+      const nameEl = document.createElement('div');
+      nameEl.className = 'seat-name';
+      nameEl.textContent = 'فارغ';
+      seatEl.append(icon, label, nameEl);
+      seatsContainer.appendChild(seatEl);
+    }
+  }
+
+  activeSpeakerIdentities.clear();
+  renderHandRequests([]);
+}
+
+function updateSpeakingIndicators() {
+  const hostSeat = document.getElementById('hostSeat');
+  if (hostSeat) {
+    const id = hostSeat.dataset.identity;
+    hostSeat.classList.toggle('speaking', Boolean(id && activeSpeakerIdentities.has(id)));
+  }
+
+  document.querySelectorAll('#speakerSeats .speaker-seat').forEach((seatEl) => {
+    const id = seatEl.dataset.identity;
+    seatEl.classList.toggle('speaking', Boolean(id && activeSpeakerIdentities.has(id)));
+  });
+}
+
+function renderRoomState(state) {
+  if (!state || state.room !== activeRoom) return;
+
+  const wasRoomHost = isRoomHost;
+  const hadSpeakerApproval = speakerApproved;
+
+  isRoomHost = Boolean(state.host && state.host.userId === socket.id);
+
+  const isNowSpeaker = Array.isArray(state.seats) &&
+    state.seats.some(item => item.occupant && item.occupant.userId === socket.id);
+
+  speakerApproved = !isRoomHost && isNowSpeaker;
+
+  if (micEnabled && !isRoomHost && !isNowSpeaker) {
+    disableLocalMicSilently();
+  }
+
+  if (!wasRoomHost && isRoomHost) {
+    setStatus('👑 أصبحت مضيف الغرفة الجديد.');
+  }
+
+  const countEl = document.getElementById('roomMemberCount');
+  if (countEl) {
+    countEl.textContent = formatMemberCount(state.memberCount);
+  }
+
+  const hostSeat = document.getElementById('hostSeat');
+  if (hostSeat) {
+    hostSeat.innerHTML = '';
+    hostSeat.append(document.createTextNode('👑'));
+
+    const label = document.createElement('div');
+    label.className = 'seat-label';
+    label.textContent = 'مقعد المضيف';
+
+    const nameEl = document.createElement('div');
+    nameEl.className = 'seat-name';
+    if (state.host) {
+      if (state.host.userId === socket.id) {
+        const badge = document.createElement('span');
+        badge.className = 'you-badge';
+        badge.textContent = 'أنت';
+        nameEl.appendChild(badge);
+      }
+      nameEl.appendChild(document.createTextNode(state.host.name));
+      if (state.host.identity) {
+        hostSeat.dataset.identity = state.host.identity;
+      } else {
+        delete hostSeat.dataset.identity;
+      }
+    } else {
+      nameEl.textContent = 'شاغر';
+      delete hostSeat.dataset.identity;
+    }
+
+    hostSeat.append(label, nameEl);
+  }
+
+  const membersContainer = document.getElementById('roomMembersList');
+  if (membersContainer) {
+    membersContainer.innerHTML = '';
+    (Array.isArray(state.members) ? state.members : []).forEach((member) => {
+      const card = document.createElement('div');
+      card.style.cssText = 'background:linear-gradient(145deg,rgba(130,110,180,.18),rgba(70,60,100,.12));border:1px solid rgba(160,140,200,.3);border-radius:18px;padding:14px 10px;text-align:center;min-width:0;transition:.2s';
+      const avatar = document.createElement('img');
+      avatar.alt = '';
+      avatar.style.cssText = 'width:54px;height:54px;border-radius:50%;object-fit:cover;margin:0 auto 8px;display:block;background:rgba(150,130,190,.2)';
+      const url = String(member.avatarUrl || '');
+      if (/^https?:\/\//i.test(url)) avatar.src = url;
+      else avatar.style.display = 'none';
+      const name = document.createElement('div');
+      name.style.cssText = 'font-weight:bold;overflow-wrap:anywhere;margin-bottom:5px';
+      name.textContent = member.name || 'عضو';
+      const coins = document.createElement('div');
+      coins.style.cssText = 'font-size:13px;opacity:.85';
+      coins.textContent = '🪙 ' + Number(member.coins || 0).toLocaleString('ar-EG');
+      const role = document.createElement('div');
+      role.style.cssText = 'font-size:12px;margin-top:5px;color:var(--accent,#b69cff)';
+      const isHost = Boolean(state.host && member.userId === state.host.userId);
+      const speakerSeat = Array.isArray(state.seats) ? state.seats.find(s => s.occupant && s.occupant.userId === member.userId) : null;
+      const isSpeaking = Boolean(member.identity && activeSpeakerIdentities.has(member.identity));
+      role.textContent = isHost ? '👑 المضيف' : speakerSeat ? '🎤 متحدث' : member.userId === socket.id ? 'أنت' : '👤 عضو';
+      const rankBadge = document.createElement('span');
+      rankBadge.textContent = isHost ? '👑 مضيف' : speakerSeat ? '🎤 متحدث' : member.userId === socket.id ? '⭐ أنت' : '🌟 عضو';
+      rankBadge.style.cssText = 'display:inline-block;margin:3px auto;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:bold;background:' + (isHost ? 'rgba(214,173,85,.2)' : speakerSeat ? 'rgba(53,201,138,.18)' : 'rgba(160,140,200,.18)') + ';color:' + (isHost ? '#e8bd61' : speakerSeat ? '#35c98a' : '#c9b8ed') + ';';
+      name.style.display = 'flex';
+      name.style.flexWrap = 'wrap';
+      name.style.justifyContent = 'center';
+      name.style.gap = '5px';
+      if (isSpeaking) {
+        role.textContent += ' • يتحدث الآن';
+        card.style.border = '1px solid #35c98a';
+        card.style.boxShadow = '0 0 14px rgba(53,201,138,.3)';
+      }
+      if (isHost) card.style.borderColor = '#d6ad55';
+      if (member.userId === socket.id) card.style.background = 'linear-gradient(145deg,rgba(100,160,220,.2),rgba(70,100,150,.12))';
+
+      const xp = Math.max(0, Number(member.xp || 0));
+      const level = Math.max(1, Number(member.level || 1));
+      const xpInLevel = xp % 100;
+
+      const levelLabel = document.createElement('div');
+      levelLabel.textContent = '🏆 المستوى ' + level;
+      levelLabel.style.cssText = 'font-size:13px;font-weight:bold;color:#e8bd61;margin-top:7px';
+
+      const xpLabel = document.createElement('div');
+      xpLabel.textContent = '⭐ الخبرة ' + xpInLevel + ' / 100';
+      xpLabel.style.cssText = 'font-size:11px;opacity:.8;margin-top:5px';
+
+      const xpBar = document.createElement('div');
+      xpBar.style.cssText = 'height:6px;background:rgba(150,150,170,.2);border-radius:10px;overflow:hidden;margin-top:5px';
+
+      const xpFill = document.createElement('div');
+      xpFill.style.cssText = 'height:100%;width:' + xpInLevel + '%;background:linear-gradient(90deg,#a58be8,#e8bd61);border-radius:10px;transition:width .3s';
+
+      xpBar.appendChild(xpFill);
+      card.append(avatar, name, rankBadge, levelLabel, xpLabel, xpBar, coins, role);
+      membersContainer.appendChild(card);
+    });
+  }
+
+  const seatsContainer = document.getElementById('speakerSeats');
+  if (seatsContainer && Array.isArray(state.seats)) {
+    seatsContainer.innerHTML = '';
+    state.seats.forEach((seatInfo) => {
+      const seatEl = document.createElement('div');
+      const occ = seatInfo.occupant;
+      seatEl.className = 'speaker-seat ' + (occ ? 'occupied' : 'empty');
+
+      seatEl.append(document.createTextNode(occ ? '🎤' : '🎙️'));
+
+      const label = document.createElement('div');
+      label.className = 'seat-label';
+      label.textContent = 'مقعد ' + seatInfo.seat;
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'seat-name';
+
+      if (occ) {
+        if (occ.userId === socket.id) {
+          const badge = document.createElement('span');
+          badge.className = 'you-badge';
+          badge.textContent = 'أنت';
+          nameEl.appendChild(badge);
+        }
+        nameEl.appendChild(document.createTextNode(occ.name));
+        if (occ.identity) {
+          seatEl.dataset.identity = occ.identity;
+        }
+        seatEl.append(label, nameEl);
+
+        if (isRoomHost && occ.userId !== socket.id) {
+          const actions = document.createElement('div');
+          actions.className = 'seat-actions';
+
+          const muteBtn = document.createElement('button');
+          muteBtn.className = 'seat-btn mute';
+          muteBtn.textContent = '🔇 كتم';
+          muteBtn.onclick = () => {
+            socket.emit('muteSpeaker', { room: activeRoom, userId: occ.userId });
+          };
+
+          const removeBtn = document.createElement('button');
+          removeBtn.className = 'seat-btn remove';
+          removeBtn.textContent = '⬇️ إنزال';
+          removeBtn.onclick = () => {
+            socket.emit('removeSpeaker', { room: activeRoom, userId: occ.userId });
+          };
+
+          actions.append(muteBtn, removeBtn);
+          seatEl.appendChild(actions);
+        }
+      } else {
+        nameEl.textContent = 'فارغ';
+        seatEl.append(label, nameEl);
+      }
+
+      seatsContainer.appendChild(seatEl);
+    });
+  }
+
+  if (wasRoomHost !== isRoomHost || hadSpeakerApproval !== speakerApproved) {
+    resetRaiseHandButton();
+    if (isRoomHost === false) renderHandRequests([]);
+  }
+  updateSpeakingIndicators();
+}
+
+function removeAllRemoteAudio() {
+  remoteAudioElements.forEach((el) => {
+    try {
+      el.pause();
+      el.srcObject = null;
+      el.remove();
+    } catch (_) {}
+  });
+  remoteAudioElements.clear();
+}
+
+async function disableLocalMicSilently() {
+  if (liveRoom) {
+    try {
+      await liveRoom.localParticipant.setMicrophoneEnabled(false);
+    } catch (_) {}
+  }
+  resetMicButton();
+}
+
+async function cleanupLiveKit(shouldResetRole = true) {
+  const roomToClose = liveRoom;
+  liveRoom = null;
+
+  if (roomToClose) {
+    intentionalDisconnect = true;
+    try {
+      await roomToClose.disconnect();
+    } catch (error) {
+      console.error('LiveKit disconnect:', error);
+    } finally {
+      intentionalDisconnect = false;
+    }
+  }
+
+  removeAllRemoteAudio();
+  resetMicButton();
+  activeSpeakerIdentities.clear();
+  speakerApproved = false;
+
+  if (shouldResetRole) {
+    isRoomHost = false;
+    renderHandRequests([]);
+  }
+
+  resetRaiseHandButton();
+}
+
+socket.on('connect', async () => {
+  console.log('تم الاتصال بخادم WAKI FUN');
+  await restoreAccountSession();
+  if (authToken) await authenticateSocket();
+});
+
+socket.on('disconnect', () => {
+  authReady = false;
+});
+
+function onRoomTypeChange() {
+  const typeEl = document.getElementById('roomType');
+  const passEl = document.getElementById('roomPassword');
+  if (!typeEl || !passEl) return;
+  const isPrivate = typeEl.value === 'خاصة';
+  passEl.style.display = isPrivate ? 'block' : 'none';
+  if (!isPrivate) passEl.value = '';
+}
+
+function setCreateStatus(message, isError = false) {
+  const el = document.getElementById('createStatus');
+  if (!el) return;
+  el.textContent = message || '';
+  el.style.color = isError ? '#f87171' : '#4ade80';
+}
+
+function renderRoomList(rooms) {
+  const container = document.getElementById('rooms');
+  if (!container) return;
+
+  latestRoomList = Array.isArray(rooms) ? rooms : [];
+  container.innerHTML = '';
+
+  if (latestRoomList.length === 0) {
+    const empty = document.createElement('p');
+    empty.style.color = '#cbd5f5';
+    empty.textContent = 'لا توجد غرف متاحة حالياً.';
+    container.appendChild(empty);
+    return;
+  }
+
+  latestRoomList.forEach((room) => {
+    const card = document.createElement('div');
+    card.className = 'room';
+    card.dataset.roomName = room.name;
+
+    const iconEl = document.createElement('div');
+    iconEl.style.fontSize = '22px';
+    iconEl.textContent = room.icon || (room.type === 'خاصة' ? '🔒' : '🎙️');
+
+    const title = document.createElement('h4');
+    title.textContent = room.name;
+
+    const meta = document.createElement('div');
+    meta.className = 'room-meta';
+
+    const typeBadge = document.createElement('span');
+    typeBadge.className = 'room-type-badge';
+    typeBadge.textContent = room.hasPassword ? '🔒 خاصة' : room.type;
+
+    const countEl = document.createElement('span');
+    countEl.className = 'room-count';
+    countEl.textContent = formatMemberCount(room.memberCount || 0);
+
+    meta.append(typeBadge, countEl);
+    card.append(iconEl, title, meta);
+
+    if (!room.isDefault && room.createdBy) {
+      const creatorEl = document.createElement('span');
+      creatorEl.className = 'room-creator';
+      creatorEl.textContent = 'بواسطة: ' + room.createdBy;
+      card.appendChild(creatorEl);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'room-actions';
+
+    const joinBtn = document.createElement('button');
+    joinBtn.className = 'join-btn';
+    joinBtn.textContent = 'دخول الغرفة';
+    joinBtn.onclick = () => joinRoom(room.name, room.hasPassword === true);
+    actions.appendChild(joinBtn);
+
+    if (currentUser && currentUser.isAdmin === true) {
+      const delBtn = document.createElement('button');
+      delBtn.className = 'delete-btn';
+      delBtn.title = 'حذف الغرفة';
+      delBtn.textContent = '🗑️';
+      delBtn.onclick = () => {
+        if (confirm('هل تريد حذف غرفة "' + room.name + '"؟')) {
+          socket.emit('deleteRoom', room.name);
+        }
+      };
+      actions.appendChild(delBtn);
+    }
+
+    card.appendChild(actions);
+    container.appendChild(card);
+  });
+}
+
+socket.on('roomCounts', (counts) => {
+  latestRoomCounts = counts && typeof counts === 'object' ? counts : {};
+  updateRoomCountsUI();
+});
+
+socket.on('roomList', (rooms) => {
+  renderRoomList(rooms);
+});
+
+socket.on('roomCreated', (data) => {
+  if (data && data.room && data.room.name) {
+    myCreatedRooms.add(data.room.name);
+    setCreateStatus('تم إنشاء غرفة "' + data.room.name + '" ونشرها للجميع!', false);
+    const nameEl = document.getElementById('roomName');
+    const passEl = document.getElementById('roomPassword');
+    if (nameEl) nameEl.value = '';
+    if (passEl) passEl.value = '';
+    renderRoomList(latestRoomList);
+  }
+});
+
+socket.on('roomDeleted', (data) => {
+  if (data && data.room) {
+    myCreatedRooms.delete(data.room);
+    setCreateStatus('تم حذف غرفة "' + data.room + '".', false);
+  }
+});
+
+socket.on('removedFromDeletedRoom', async (data) => {
+  if (!data || !data.room || activeRoom !== data.room) return;
+
+  activeRoom = null;
+  await cleanupLiveKit(true);
+  resetStageUI();
+
+  document.getElementById('roomPage').style.display = 'none';
+  showAppTab('home');
+});
+
+socket.on('createRoomError', (data) => {
+  setCreateStatus((data && data.message) || 'تعذر إنشاء الغرفة', true);
+});
+
+socket.on('joinError', (data) => {
+  if (roomJoinReject) {
+    const reject = roomJoinReject;
+    roomJoinResolve = null;
+    roomJoinReject = null;
+    reject(new Error((data && data.message) || 'تعذر دخول الغرفة'));
+  }
+});
+
+socket.on('roomJoined', (data) => {
+  activeRoom = data.room;
+  isRoomHost = data.isHost === true;
+  if (roomJoinResolve) {
+    const resolve = roomJoinResolve;
+    roomJoinResolve = null;
+    roomJoinReject = null;
+    resolve(data);
+  }
+});
+
+socket.on('roomState', (state) => {
+  renderRoomState(state);
+});
+
+socket.on('userJoined', (data) => {
+  if (data && data.message) {
+    console.log(data.message);
+  }
+});
+
+socket.on('handRequestsUpdate', (data) => {
+  if (!data || data.room !== activeRoom) return;
+  renderHandRequests(data.requests);
+});
+
+socket.on('handRequest', (data) => {
+  if (!isRoomHost || !data || data.room !== activeRoom) return;
+  setStatus('✋ ' + (data.name || 'مستخدم') + ' يطلب التحدث — راجع قائمة الطلبات بالأعلى.');
+});
+
+socket.on('speakerApproved', (data) => {
+  if (!data || data.room !== activeRoom) return;
+  speakerApproved = true;
+  resetRaiseHandButton();
+  const seatLabel = data.seat ? ' (مقعد ' + data.seat + ')' : '';
+  setStatus('وافق المضيف على طلبك' + seatLabel + '! يمكنك الآن تشغيل الميكروفون.');
+});
+
+socket.on('speakerRejected', (data) => {
+  if (!data || data.room !== activeRoom) return;
+  speakerApproved = false;
+  resetRaiseHandButton();
+  setStatus('تم رفض طلب التحدث.');
+});
+
+socket.on('speakerMuted', async (data) => {
+  if (!data || data.room !== activeRoom) return;
+  await disableLocalMicSilently();
+  setStatus('قام المضيف بكتم الميكروفون لديك.');
+});
+
+socket.on('speakerRemoved', async (data) => {
+  if (!data || data.room !== activeRoom) return;
+  speakerApproved = false;
+  await disableLocalMicSilently();
+  resetRaiseHandButton();
+  setStatus('تم إنزالك من مقعد المتحدث.');
+});
+
+socket.on('speakerNotice', (data) => {
+  if (!data || data.room !== activeRoom) return;
+  setStatus(data.message || '');
+});
+
+socket.on('speakerError', (data) => {
+  if (!data || data.room !== activeRoom) return;
+  setStatus(data.message || 'تعذر تنفيذ الإجراء');
+});
+
+async function connectLiveKit(name) {
+  if (liveConnecting || liveRoom) return;
+  liveConnecting = true;
+
+  try {
+    if (!socket.connected) {
+      throw new Error('انقطع الاتصال بالخادم، حاول دخول الغرفة مجددًا');
+    }
+
+    const credentials = await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        reject(new Error('لم يصل رد الخادم لإصدار رمز الدخول'));
+      }, 10000);
+
+      socket.emit('requestLiveKitToken', { room: name }, (result) => {
+        clearTimeout(timeout);
+
+        if (!result || result.ok !== true || !result.token) {
+          reject(new Error((result && result.error) || 'تعذر الحصول على رمز الدخول'));
+          return;
+        }
+
+        resolve(result);
+      });
+    });
+
+    const room = new LivekitClient.Room();
+
+    room.on(LivekitClient.RoomEvent.TrackSubscribed, (track) => {
+      if (track.kind === LivekitClient.Track.Kind.Audio) {
+        const element = track.attach();
+        element.autoplay = true;
+        element.dataset.livekitAudio = 'true';
+        document.body.appendChild(element);
+        remoteAudioElements.add(element);
+        element.play().catch(() => {
+          setStatus('اضغط على أي زر في الصفحة لتفعيل صوت الغرفة.');
+        });
+      }
+    });
+
+    room.on(LivekitClient.RoomEvent.TrackUnsubscribed, (track) => {
+      const elements = track.detach();
+      elements.forEach((el) => {
+        remoteAudioElements.delete(el);
+        el.remove();
+      });
+    });
+
+    room.on(LivekitClient.RoomEvent.ActiveSpeakersChanged, (speakers) => {
+      activeSpeakerIdentities = new Set((speakers || []).map((p) => p.identity));
+      updateSpeakingIndicators();
+    });
+
+    room.on(LivekitClient.RoomEvent.Disconnected, () => {
+      if (liveRoom === room) {
+        liveRoom = null;
+      }
+      removeAllRemoteAudio();
+      activeSpeakerIdentities.clear();
+      updateSpeakingIndicators();
+      resetMicButton();
+      speakerApproved = false;
+      if (!intentionalDisconnect) {
+        setStatus('انقطع الاتصال الصوتي بالغرفة.');
+      }
+    });
+
+    await room.connect(credentials.serverUrl, credentials.token);
+    liveRoom = room;
+
+    try {
+      await room.startAudio();
+    } catch (_) {}
+
+    setStatus(isRoomHost ? 'أنت مضيف الغرفة — يمكنك تشغيل الميكروفون.' : 'تم الاتصال بالغرفة الصوتية كمستمع.');
+  } catch (error) {
+    console.error('LiveKit:', error);
+    throw error;
+  } finally {
+    liveConnecting = false;
+  }
+}
+
+async function joinRoom(name, hasPassword = false) {
+  if (!authReady || !currentUser) {
+    accountMessage('يجب تسجيل الدخول أولاً قبل استخدام الغرف', true);
+    document.getElementById('accountPanel').scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+
+  if (liveConnecting) return;
+
+  const displayName = getDisplayName();
+  if (!displayName) {
+    alert('اكتب اسمك أولاً قبل دخول الغرفة');
+    const input = document.getElementById('displayName');
+    if (input) input.focus();
+    return;
+  }
+
+  if (!socket.connected) {
+    alert('لا يوجد اتصال بالخادم حاليًا. انتظر لحظة ثم حاول مجددًا.');
+    return;
+  }
+
+  let password = '';
+  if (hasPassword && !myCreatedRooms.has(name)) {
+    const entered = prompt('هذه الغرفة خاصة. أدخل رمز الدخول:');
+    if (entered === null) return;
+    password = entered.trim();
+    if (!password) {
+      alert('يجب إدخال رمز الدخول للغرفة الخاصة.');
+      return;
+    }
+  }
+
+  if (activeRoom) {
+    socket.emit('leaveRoom', activeRoom);
+    activeRoom = null;
+  }
+
+  await cleanupLiveKit(true);
+  resetStageUI();
+
+  let joinedRoomName = null;
+
+  try {
+    const joined = new Promise((resolve, reject) => {
+      roomJoinResolve = resolve;
+      roomJoinReject = reject;
+      socket.emit('joinRoom', { room: name, name: displayName, password });
+      setTimeout(() => {
+        if (roomJoinResolve === resolve) {
+          roomJoinResolve = null;
+          roomJoinReject = null;
+          reject(new Error('لم يصل تأكيد دخول الغرفة'));
+        }
+      }, 5000);
+    });
+
+    const joinData = await joined;
+    joinedRoomName = joinData.room;
+    activeRoom = joinedRoomName;
+    isRoomHost = joinData.isHost === true;
+    resetRaiseHandButton();
+
+    await connectLiveKit(joinedRoomName);
+
+    document.getElementById('home').style.display = 'none';
+    document.getElementById('roomPage').style.display = 'block';
+    document.getElementById('currentName').textContent = '🎙️ ' + joinedRoomName;
+  } catch (error) {
+    console.error('Join room:', error);
+    if (joinedRoomName) {
+      socket.emit('leaveRoom', joinedRoomName);
+    }
+    activeRoom = null;
+    await cleanupLiveKit(true);
+    resetStageUI();
+    alert(error.message || 'تعذر دخول الغرفة');
+  }
+}
+
+function createRoom() {
+  if (!authReady || !currentUser) {
+    accountMessage('يجب تسجيل الدخول أولاً قبل استخدام الغرف', true);
+    document.getElementById('accountPanel').scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+
+  const nameEl = document.getElementById('roomName');
+  const typeEl = document.getElementById('roomType');
+  const passEl = document.getElementById('roomPassword');
+  const name = nameEl ? nameEl.value.trim() : '';
+  const type = typeEl ? typeEl.value : 'عامة';
+  const password = type === 'خاصة' && passEl ? passEl.value.trim() : '';
+
+  if (!name) {
+    setCreateStatus('اكتب اسم الغرفة أولاً', true);
+    if (nameEl) nameEl.focus();
+    return;
+  }
+
+  if (!socket.connected) {
+    setCreateStatus('لا يوجد اتصال بالخادم حاليًا.', true);
+    return;
+  }
+
+  socket.emit('createRoom', {
+    name,
+    type,
+    password,
+    creatorName: getDisplayName() || 'مستخدم'
+  });
+}
+
+(function bindCreateRoomEnter() {
+  ['roomName', 'roomPassword'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') createRoom();
+      });
+    }
+  });
+})();
+
+
+
+async function sendWakiGift(giftId) {
+  const message = document.getElementById('giftSendMessage');
+  const recipientInput = document.getElementById('giftRecipient');
+  const recipientUsername = recipientInput ? recipientInput.value.trim() : '';
+
+  if (!authToken || !currentUser) {
+    if (message) message.textContent = 'سجّل الدخول أولاً لإرسال الهدايا.';
+    return;
+  }
+  if (!recipientUsername) {
+    if (message) message.textContent = 'اكتب اسم حساب المستلم أولاً.';
+    return;
+  }
+
+  if (message) message.textContent = 'جارٍ إرسال الهدية...';
+
+  try {
+    const response = await fetch('/api/gifts/send', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + authToken
+      },
+      body: JSON.stringify({ recipientUsername, giftId })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'تعذر إرسال الهدية');
+
+    if (message) message.textContent = '🎉 ' + data.message + ' إلى ' + data.recipient;
+    const meResponse = await fetch('/api/me', {
+      headers: { 'Authorization': 'Bearer ' + authToken }
+    });
+    const meData = await meResponse.json();
+    if (meResponse.ok && meData.user) {
+      updateAccountPanel(meData.user);
+      const balance = document.getElementById('giftWalletBalance');
+      if (balance) balance.textContent = Number(meData.user.coins || 0).toLocaleString('ar-EG');
+    }
+    await loadGiftHistory();
+  } catch (error) {
+    if (message) message.textContent = error.message;
+  }
+}
+
+async function loadGiftHistory() {
+  const list = document.getElementById('giftHistoryList');
+  const balance = document.getElementById('giftWalletBalance');
+  if (!list) return;
+
+  if (!authToken || !currentUser) {
+    list.textContent = 'سجّل الدخول لعرض سجل الهدايا وإرسالها.';
+    if (balance) balance.textContent = '—';
+    return;
+  }
+
+  list.textContent = 'جارٍ تحميل سجل الهدايا...';
+  try {
+    const response = await fetch('/api/gifts/history', {
+      headers: { 'Authorization': 'Bearer ' + authToken }
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'تعذر تحميل السجل');
+
+    list.replaceChildren();
+    if (!data.history || data.history.length === 0) {
+      list.textContent = 'لا توجد هدايا في السجل حتى الآن.';
+      return;
+    }
+
+    data.history.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'gift-history-row';
+      const incoming = Number(item.recipient_id) === Number(currentUser.id);
+      const heading = document.createElement('div');
+      heading.textContent = (incoming ? '🎁 استلمت من ' + item.sender_name : '🎁 أرسلت إلى ' + item.recipient_name) + ' — ' + item.gift_name;
+      const details = document.createElement('small');
+      details.textContent = item.amount + ' عملة · ' + new Date(item.created_at).toLocaleString('ar-EG');
+      row.append(heading, details);
+      list.appendChild(row);
+    });
+  } catch (error) {
+    list.textContent = error.message;
+  }
+
+  if (balance && currentUser) {
+    balance.textContent = Number(currentUser.coins || 0).toLocaleString('ar-EG');
+  }
+}
+
+function showAppTab(tab) {
+  const ids = {home:'home', rooms:'roomsView', gifts:'giftsView', leaders:'leadersView', account:'accountView'};
+  Object.values(ids).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+  const target = document.getElementById(ids[tab] || 'home');
+  if (target) target.style.display = 'block';
+  document.querySelectorAll('.bottom-nav span').forEach(el => {
+    el.classList.toggle('active', el.dataset.tab === tab);
+  });
+  window.scrollTo(0, 0);
+  if (tab === 'gifts') loadGiftHistory();
+}
+
+async function goHome() {
+  if (activeRoom) {
+    socket.emit('leaveRoom', activeRoom);
+    activeRoom = null;
+  }
+  await cleanupLiveKit(true);
+  resetStageUI();
+  setStatus('مرحباً بك في الغرفة');
+  document.getElementById('roomPage').style.display = 'none';
+  showAppTab('home');
+}
+
+function raiseHand() {
+  if (!activeRoom) {
+    alert('ادخل غرفة أولاً');
+    return;
+  }
+  if (isRoomHost) {
+    setStatus('أنت مضيف الغرفة ولا تحتاج لرفع اليد.');
+    return;
+  }
+  if (speakerApproved) {
+    setStatus('لديك إذن التحدث بالفعل.');
+    return;
+  }
+  const button = document.getElementById('raiseHand');
+  socket.emit('raiseHandRequest', activeRoom);
+  button.textContent = '✋ تم إرسال طلب التحدث';
+  button.disabled = true;
+  setStatus('تم إرسال طلبك إلى المضيف.');
+}
+
+async function toggleMic() {
+  const b = document.getElementById('mic');
+  if (!b || b.dataset.busy === 'true') return;
+
+  if (!liveRoom) {
+    alert('انتظر حتى يتم الاتصال بالغرفة الصوتية أولاً.');
+    return;
+  }
+
+  const nextEnabled = !micEnabled;
+
+  if (nextEnabled && !isRoomHost && !speakerApproved) {
+    setStatus('اطلب إذن التحدث أولاً عبر زر رفع اليد وانتظر موافقة المضيف.');
+    alert('اطلب إذن التحدث أولاً عبر زر رفع اليد وانتظر موافقة المضيف.');
+    return;
+  }
+
+  b.dataset.busy = 'true';
+  try {
+    await liveRoom.startAudio().catch(() => {});
+    await liveRoom.localParticipant.setMicrophoneEnabled(nextEnabled);
+    micEnabled = nextEnabled;
+    b.dataset.enabled = String(nextEnabled);
+    b.textContent = nextEnabled ? '🔇 إيقاف الميكروفون' : '🎤 تشغيل الميكروفون';
+    setStatus(nextEnabled ? 'الميكروفون يعمل الآن.' : 'تم إيقاف الميكروفون.');
+  } catch (error) {
+    console.error('Microphone error:', error);
+    alert('تعذر تشغيل الميكروفون. تحقق من إذن الميكروفون.');
+  } finally {
+    b.dataset.busy = 'false';
+  }
+}
+
+async function loadTopupConfig() {
+  if (!authToken) return;
+  try {
+    const r = await fetch('/api/topups/config', {headers:{Authorization:'Bearer '+authToken}});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'تعذر تحميل الباقات');
+    document.getElementById('topupPaymentNumber').textContent = d.paymentNumber || 'رقم الدفع غير متاح';
+    document.getElementById('topupPaymentMethod').textContent = d.paymentMethod || 'Vodafone Cash';
+    const select = document.getElementById('topupPackage');
+    select.replaceChildren();
+    const first = document.createElement('option');
+    first.value = '';
+    first.textContent = 'اختر باقة العملات';
+    select.appendChild(first);
+    (d.packages || []).forEach(p => {
+      const o = document.createElement('option');
+      o.value = p.id;
+      o.textContent = p.name+' — '+Number(p.coins).toLocaleString('ar-EG')+' عملة مقابل '+p.price+' جنيه';
+      select.appendChild(o);
+    });
+  } catch(e) {
+    document.getElementById('topupMessage').textContent = e.message;
+  }
+}
+
+async function submitTopupRequest() {
+  const msg = document.getElementById('topupMessage');
+  const packageId = document.getElementById('topupPackage').value;
+  const paymentReference = document.getElementById('topupReference').value.trim();
+  if (!authToken || !currentUser) { msg.textContent = 'سجّل الدخول أولاً.'; return; }
+  if (!packageId || !paymentReference) { msg.textContent = 'اختر الباقة واكتب الرقم المرجعي.'; return; }
+  try {
+    msg.textContent = 'جارٍ إرسال الطلب...';
+    const r = await fetch('/api/topups/request', {
+      method:'POST',
+      headers:{'Content-Type':'application/json',Authorization:'Bearer '+authToken},
+      body:JSON.stringify({packageId,paymentReference})
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'تعذر إرسال الطلب');
+    msg.textContent = d.message || 'تم إرسال الطلب.';
+    document.getElementById('topupReference').value = '';
+    await loadMyTopupRequests();
+    if (currentUser.isAdmin === true) await loadAdminTopups();
+  } catch(e) { msg.textContent = e.message; }
+}
+
+function topupStatusText(status) {
+  return status === 'approved' ? 'تمت الموافقة' : status === 'rejected' ? 'مرفوض' : 'قيد المراجعة';
+}
+
+function appendTopupLine(parent, value) {
+  const p = document.createElement('p');
+  p.textContent = value;
+  p.style.cssText = 'padding:9px;margin:7px 0;background:#ffffff10;border-radius:10px;overflow-wrap:anywhere';
+  parent.appendChild(p);
+}
+
+async function loadMyTopupRequests() {
+  const list = document.getElementById('myTopupRequests');
+  if (!list) return;
+  if (!authToken || !currentUser) { list.textContent = 'سجّل الدخول لعرض طلباتك.'; return; }
+  try {
+    const r = await fetch('/api/topups/mine',{headers:{Authorization:'Bearer '+authToken}});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'تعذر تحميل الطلبات');
+    list.replaceChildren();
+    if (!d.requests || !d.requests.length) { list.textContent = 'لا توجد طلبات شحن حتى الآن.'; return; }
+    d.requests.forEach(item => {
+      const card = document.createElement('div');
+      card.style.cssText = 'padding:12px;margin:10px 0;background:#ffffff10;border-radius:13px';
+      appendTopupLine(card,'طلب #'+item.id+' — '+item.package_id);
+      appendTopupLine(card,Number(item.coins).toLocaleString('ar-EG')+' عملة — '+(item.amount_piasters/100)+' جنيه');
+      appendTopupLine(card,'الرقم المرجعي: '+item.payment_reference);
+      appendTopupLine(card,'الحالة: '+topupStatusText(item.status));
+      appendTopupLine(card,'التاريخ: '+new Date(item.created_at).toLocaleString('ar-EG'));
+      if (item.admin_note) appendTopupLine(card,'ملاحظة المدير: '+item.admin_note);
+      list.appendChild(card);
+    });
+  } catch(e) { list.textContent = e.message; }
+}
+
+async function loadAdminTopups() {
+  const list = document.getElementById('adminTopupList');
+  if (!list) return;
+  if (!authToken || !currentUser || currentUser.isAdmin !== true) {
+    list.textContent = 'هذه اللوحة للمدير فقط.';
+    return;
+  }
+  try {
+    const r = await fetch('/api/admin/topups',{headers:{Authorization:'Bearer '+authToken}});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'تعذر تحميل الطلبات');
+    list.replaceChildren();
+    if (!d.requests || !d.requests.length) { list.textContent = 'لا توجد طلبات شحن.'; return; }
+    d.requests.forEach(item => {
+      const card = document.createElement('div');
+      card.style.cssText = 'padding:13px;margin:12px 0;background:#ffffff12;border-radius:14px';
+      appendTopupLine(card,'طلب #'+item.id+' — '+(item.display_name || item.username)+' (@'+item.username+')');
+      appendTopupLine(card,'الباقة: '+item.package_id+' — '+Number(item.coins).toLocaleString('ar-EG')+' عملة');
+      appendTopupLine(card,'المبلغ: '+(item.amount_piasters/100)+' جنيه');
+      appendTopupLine(card,'رقم التحويل: '+item.payment_reference);
+      appendTopupLine(card,'الحالة: '+topupStatusText(item.status));
+      appendTopupLine(card,'التاريخ: '+new Date(item.created_at).toLocaleString('ar-EG'));
+      if (item.status === 'pending') {
+        const approve = document.createElement('button');
+        approve.textContent = '✓ موافقة وإضافة العملات';
+        approve.type = 'button';
+        approve.addEventListener('click',()=>reviewTopupRequest(item.id,'approve'));
+        const reject = document.createElement('button');
+        reject.textContent = 'رفض الطلب';
+        reject.type = 'button';
+        reject.addEventListener('click',()=>reviewTopupRequest(item.id,'reject'));
+        card.append(approve,reject);
+      }
+      list.appendChild(card);
+    });
+  } catch(e) { list.textContent = e.message; }
+}
+
+async function reviewTopupRequest(requestId, action) {
+  if (!currentUser || currentUser.isAdmin !== true) return alert('هذه العملية للمدير فقط.');
+  const question = action === 'approve'
+    ? 'هل تحققت بنفسك من وصول المبلغ إلى فودافون كاش؟'
+    : 'هل تريد رفض طلب الشحن؟';
+  if (!confirm(question)) return;
+  try {
+    const r = await fetch('/api/admin/topups/review',{
+      method:'POST',
+      headers:{'Content-Type':'application/json',Authorization:'Bearer '+authToken},
+      body:JSON.stringify({requestId,action})
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'تعذرت مراجعة الطلب');
+    alert(d.message || 'تمت مراجعة الطلب.');
+    await loadAdminTopups();
+    await loadMyTopupRequests();
+    if (action === 'approve') {
+      const me = await fetch('/api/me',{headers:{Authorization:'Bearer '+authToken}});
+      const data = await me.json();
+      if (me.ok) updateAccountPanel(data.user || data);
+    }
+  } catch(e) { alert(e.message); }
+}
+
+</script>
+</body>
+</html>
